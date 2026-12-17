@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mexanizmin təhlili — Tapşırıq 18</title>
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--line:#d9dee6;--txt:#1d2533;--mut:#5d6878;--acc:#1f5fbf}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+  header{background:#1d2533;color:#fff;padding:14px 22px}
+  header h1{margin:0;font-size:20px;font-weight:600}
+  header p{margin:4px 0 0;color:#b9c3d3;font-size:13px}
+  main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px;max-width:1500px;margin:auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .card h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  label{display:block;font-size:12px;color:var(--mut);min-width:0}
+  input,select{display:block;width:100%;font-size:14px;padding:5px 6px;border:1px solid var(--line);border-radius:5px;margin-top:2px;color:var(--txt)}
+  button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 14px;font-size:14px;cursor:pointer;margin-top:12px;width:100%}
+  button.sec{background:#e8edf5;color:var(--txt);width:auto;margin:0}
+  .err{color:#b3261e;font-weight:600;margin-top:8px}
+  .sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .sum div{background:#f7f9fc;border:1px solid var(--line);border-radius:6px;padding:8px}
+  .sum b{display:block;font-size:17px}
+  .sum span{font-size:12px;color:var(--mut)}
+  .right{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .row{display:grid;grid-template-columns:420px 1fr;gap:16px}
+  .plots{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:6px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border:1px solid var(--line);padding:4px 6px;text-align:right}
+  th{background:#eef2f8}
+  .ctrl{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .ctrl input[type=range]{flex:1}
+  .note{font-size:12px;color:var(--mut);line-height:1.45}
+  @media(max-width:1100px){main{grid-template-columns:1fr}.row{grid-template-columns:1fr}}
+  @media print{
+    header{background:#fff;color:#000;border-bottom:2px solid #000} header p{color:#000!important}
+    main{display:block;padding:0} .card{break-inside:avoid;border:0;padding:6px 0}
+    .ctrl,button,#err,.note{display:none!important}
+    .row{display:block} #anim{max-width:420px} #plan{max-width:620px}
+    #pycode{max-height:none!important;overflow:visible!important;white-space:pre-wrap;font-size:9px}
+    input,select{border:0;padding:0;appearance:none;-webkit-appearance:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Oynaqlı dördbəndli mexanizmin kinematik və dinamik təhlili</h1>
+  <p>Tapşırıq 18 · Cədvəl 18.1 · l<sub>BE</sub> = k · l<sub>BC</sub></p>
+  <p id="who" style="color:#fff;font-size:14px;margin-top:6px"></p>
+</header>
+<main>
+  <section class="card">
+    <h2>İlkin verilənlər</h2>
+    <div class="grid2" style="margin-bottom:8px">
+      <label style="grid-column:1/3">Tələbə<input id="stu" type="text" value="Nuriyev Kənan"></label>
+      <label>Qrup<input id="grp" type="text" value="M546a2"></label>
+      <label>Müəllim<input id="tch" type="text" value="Məmmədov Firuz"></label>
+    </div>
+    <label>Variant (Cədvəl 18.1)
+      <select id="variant"></select>
+    </label>
+    <div class="grid2" style="margin-top:8px">
+      <label>l<sub>AB</sub>, m<input id="lAB" type="number" step="any"></label>
+      <label>l<sub>BC</sub>, m<input id="lBC" type="number" step="any"></label>
+      <label>l<sub>CD</sub>, m<input id="lCD" type="number" step="any"></label>
+      <label>k = l<sub>BE</sub>/l<sub>BC</sub><input id="k" type="number" step="any"></label>
+      <label>x, m<input id="x" type="number" step="any"></label>
+      <label>y, m<input id="y" type="number" step="any"></label>
+      <label>ω<sub>1</sub>, rad/s<input id="w1" type="number" step="any"></label>
+      <label>F<sub>m</sub>, kN<input id="Fm" type="number" step="any"></label>
+      <label>m<sub>1</sub>, kq<input id="m1" type="number" step="any"></label>
+      <label>m<sub>2</sub>, kq<input id="m2" type="number" step="any"></label>
+      <label>m<sub>3</sub>, kq<input id="m3" type="number" step="any"></label>
+      <label>δ<input id="delta" type="text"></label>
+      <label>J<sub>S1</sub>, kq·m²<input id="JS1" type="number" step="any"></label>
+      <label>J<sub>S2</sub>, kq·m²<input id="JS2" type="number" step="any"></label>
+      <label>J<sub>S3</sub>, kq·m²<input id="JS3" type="number" step="any"></label>
+      <label>J<sub>m</sub>, kq·m²<input id="Jm" type="number" step="any"></label>
+      <label>ω<sub>1</sub> istiqaməti
+        <select id="dir"><option value="1">saat əqrəbinin əksinə</option><option value="-1">saat əqrəbi ilə</option></select>
+      </label>
+      <label>İşçi gediş (F<sub>m</sub> təsir edir)
+        <select id="work"><option value="1">E yuxarı qalxanda</option><option value="-1">E aşağı enəndə</option></select>
+      </label>
+    </div>
+    <button id="calc">Hesabla</button>
+    <div id="err" class="err"></div>
+    <p class="note" style="margin-top:12px">
+      A — koordinat başlanğıcı, D = (x; y). S<sub>1</sub> = A, S<sub>2</sub> — BC-nin ortası,
+      S<sub>3</sub> — CD-nin ortası. F<sub>m</sub> E nöqtəsinə şaquli tətbiq olunur və işçi gedişdə
+      hərəkətə əks yönəlir. Volanın ətalət momenti Merkalov üsulu ilə tapılır.
+      δ-nı 1/6 və ya 0.1667 kimi yazmaq olar.
+    </p>
+  </section>
+
+  <div class="right">
+    <section class="card">
+      <h2>Əsas nəticələr</h2>
+      <div class="sum" id="sum"></div>
+    </section>
+    <div class="row">
+      <section class="card">
+        <h2>Mexanizmin sxemi və hərəkəti</h2>
+        <canvas id="anim" width="800" height="900"></canvas>
+        <div class="ctrl">
+          <button class="sec" id="play">⏸ Dayandır</button>
+          <input type="range" id="phiR" min="0" max="359" value="0">
+          <span id="phiT" style="width:60px">0°</span>
+        </div>
+        <div class="ctrl">
+          <button class="sec" id="dirBtn">↺ İstiqaməti dəyiş</button>
+          <span style="font-size:12px;color:#5d6878">Göstərmə sürəti</span>
+          <input type="range" id="spd" min="1" max="100" value="10">
+          <span id="spdT" style="width:60px">10%</span>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:12px;color:#5d6878;display:flex;justify-content:space-between"><span id="gMin"></span><span>ω<sub>1</sub> (volanla) — cari qiymət</span><span id="gMax"></span></div>
+          <div style="position:relative;height:16px;background:linear-gradient(90deg,#e07b00,#2e7d32 50%,#c62828);border-radius:8px;margin-top:3px">
+            <div id="gPtr" style="position:absolute;top:-4px;width:4px;height:24px;background:#1d2533;border-radius:2px;left:50%"></div>
+          </div>
+        </div>
+        <div id="inst" class="note" style="margin-top:6px"></div>
+      </section>
+      <section class="card">
+        <h2>Diaqramlar (φ<sub>1</sub> = 0…360°)</h2>
+        <div class="plots">
+          <canvas id="p1" width="600" height="380"></canvas>
+          <canvas id="p2" width="600" height="380"></canvas>
+          <canvas id="p3" width="600" height="380"></canvas>
+          <canvas id="p4" width="600" height="380"></canvas>
+          <canvas id="p5" width="600" height="380"></canvas>
+          <canvas id="p6" width="600" height="380"></canvas>
+          <canvas id="p7" width="600" height="380"></canvas>
+          <canvas id="p8" width="600" height="380"></canvas>
+        </div>
+      </section>
+    </div>
+    <section class="card">
+      <h2>Mexanizmin vəziyyətlər planı</h2>
+      <div class="ctrl" style="margin:0 0 10px">
+        <label style="width:200px">Vəziyyətlərin sayı
+          <input id="nPos" type="number" min="2" max="40" step="1" value="12">
+        </label>
+        <label style="width:200px">Trayektoriyalar
+          <select id="trj"><option value="ES">E və S₂</option><option value="E">yalnız E</option><option value="EC">E, C və S₂</option></select>
+        </label>
+        <button class="sec" id="savePlan" style="align-self:flex-end">⬇ Şəkil kimi yüklə (PNG)</button>
+      </div>
+      <canvas id="plan" width="1100" height="1300" style="max-width:760px;display:block;margin:auto"></canvas>
+    </section>
+    <section class="card">
+      <h2>Hesab cədvəli (hər 30°-dən bir)</h2>
+      <div style="overflow-x:auto"><table id="tbl"></table></div>
+    </section>
+
+    <section class="card" id="codeSec">
+      <h2>Proqramın mətni (Python) — mexanizm_18_7.py</h2>
+      <div class="ctrl" style="margin:0 0 8px">
+        <button class="sec" id="dlPy">⬇ mexanizm_18_7.py faylını yüklə</button>
+        <button class="sec" id="cpPy">📋 Kodu kopyala</button>
+        <button class="sec" id="prt">🖨 Hesabatı çap et / PDF kimi saxla</button>
+      </div>
+      <pre id="pycode" style="max-height:520px;overflow:auto;background:#f7f9fc;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px;line-height:1.4"># -*- coding: utf-8 -*-
+&quot;&quot;&quot;
+Tapşırıq 18, Variant 7  (Nuriyev Kənan, qrup M546a2)
+Dördbəndli oynaqlı mexanizm ABCD + 2-ci bəndin uzantısındakı E nöqtəsi.
+
+  1 - krivoşip AB   (A - dayaq)
+  2 - sürgüqolu BC, uzantısı E:  l_BE = 1.6 * l_BC
+  3 - yelləncək CD  (D - dayaq)
+
+Proqram:
+  1) Kinematik təhlil (vəziyyət, sürət, təcil) - krivoşipin tam dövrü üçün
+  2) Mexanizmin animasiyası
+  3) Dinamik təhlil: gətirilmiş ətalət momenti, gətirilmiş müqavimət momenti,
+     artıq iş və volanın ətalət momenti (δ qeyri-bərabərlik əmsalına görə)
+
+Qəbul edilmiş fərziyyələr (lazım olsa dəyişin - aşağıdakı &quot;PARAMETRLƏR&quot; bölməsi):
+  * A nöqtəsi koordinat başlanğıcıdır, D = (x, y)  (şəkildəki kimi: D yuxarıda və sağda)
+  * ω1 saat əqrəbinin əksinə (+), sabit qəbul edilir (kinematika üçün)
+  * S1 = A (krivoşipin kütlə mərkəzi fırlanma oxundadır),
+    S2 - BC-nin ortası, S3 - CD-nin ortası
+  * Fm müqavimət qüvvəsi E nöqtəsinə şaquli tətbiq olunur və yalnız
+    işçi gedişdə (E yuxarı hərəkət edəndə) hərəkətə əks istiqamətdə təsir edir
+  * Cədvəldəki l_DE sətri şəkildəki &quot;l_BE = 1.6 l_BC&quot; şərti ilə üst-üstə düşmür;
+    proqram şəkildəki şərtdən istifadə edir.
+&quot;&quot;&quot;
+
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
+
+# ===================== PARAMETRLƏR (Cədvəl 18.1, variant 7) =====================
+l_AB = 0.07      # m
+l_BC = 0.23      # m
+l_CD = 0.21      # m
+l_BE = 1.6 * l_BC
+x_D, y_D = 0.11, 0.20   # m  - D dayağının A-ya nəzərən koordinatları
+omega1 = 11.2    # rad/s
+m1, m2, m3 = 46.0, 7.0, 9.0          # kq
+J_S1, J_S2, J_S3 = 2.2, 0.05, 0.09   # kq·m²
+J_m = 0.11       # kq·m²  (mühərrik rotorunun gətirilmiş ətalət momenti)
+F_m = 3.2e3      # N
+delta = 1 / 6    # hərəkətin qeyri-bərabərlik əmsalı
+g = 9.81
+
+OMEGA_SIGN = +1  # +1: saat əqrəbinin əksinə, -1: saat əqrəbi istiqamətində
+WORK_UP = True   # True: işçi gediş E yuxarı qalxanda
+N = 360          # dövr ərzində hesab nöqtələrinin sayı
+
+A = np.array([0.0, 0.0])
+D = np.array([x_D, y_D])
+
+
+# ===================== KİNEMATİKA =====================
+def cross2(a, b):
+    return a[0] * b[1] - a[1] * b[0]
+
+
+def positions(phi, C_prev=None):
+    &quot;&quot;&quot;Krivoşip bucağı phi üçün B, C, E nöqtələri.&quot;&quot;&quot;
+    B = A + l_AB * np.array([np.cos(phi), np.sin(phi)])
+    BD = D - B
+    d = np.linalg.norm(BD)
+    if d &gt; l_BC + l_CD or d &lt; abs(l_BC - l_CD):
+        raise ValueError(&quot;Mexanizm bu vəziyyətdə yığılmır&quot;)
+    a = (l_BC**2 - l_CD**2 + d**2) / (2 * d)
+    h = np.sqrt(max(l_BC**2 - a**2, 0.0))
+    P = B + a * BD / d
+    n = np.array([-BD[1], BD[0]]) / d          # BD-yə perpendikulyar (sola)
+    C1, C2 = P + h * n, P - h * n
+    if C_prev is None:
+        C = C1                                  # şəkildəki kimi: C, BD xəttinin solunda
+    else:                                       # budaq kəsilməzliyi
+        C = C1 if np.linalg.norm(C1 - C_prev) &lt; np.linalg.norm(C2 - C_prev) else C2
+    E = B + (l_BE / l_BC) * (C - B)
+    return B, C, E
+
+
+def kinematics(phi, C_prev=None):
+    w1 = OMEGA_SIGN * omega1
+    B, C, E = positions(phi, C_prev)
+    rAB, rBC, rDC = B - A, C - B, C - D
+
+    # Sürətlər: vB + w2 x rBC = w3 x rDC
+    vB = w1 * np.array([-rAB[1], rAB[0]])
+    M = np.array([[-rBC[1], rDC[1]],
+                  [ rBC[0], -rDC[0]]])
+    w2, w3 = np.linalg.solve(M, -vB)
+    perp = lambda r: np.array([-r[1], r[0]])
+    vC = w3 * perp(rDC)
+    vE = vB + w2 * perp(E - B)
+
+    # Təciller: aB + e2 x rBC - w2² rBC = e3 x rDC - w3² rDC   (ε1 = 0)
+    aB = -w1**2 * rAB
+    rhs = -aB + w2**2 * rBC - w3**2 * rDC
+    e2, e3 = np.linalg.solve(M, rhs)
+    aC = e3 * perp(rDC) - w3**2 * rDC
+    aE = aB + e2 * perp(E - B) - w2**2 * (E - B)
+
+    S2 = B + 0.5 * rBC
+    S3 = D + 0.5 * rDC
+    vS2 = vB + w2 * perp(S2 - B)
+    vS3 = w3 * perp(S3 - D)
+    return dict(B=B, C=C, E=E, S2=S2, S3=S3, vB=vB, vC=vC, vE=vE,
+                vS2=vS2, vS3=vS3, aC=aC, aE=aE,
+                w2=w2, w3=w3, e2=e2, e3=e3)
+
+
+phis = np.linspace(0, 2 * np.pi, N, endpoint=False)
+res, C_prev = [], None
+for p in phis:
+    r = kinematics(p, C_prev)
+    C_prev = r[&quot;C&quot;]
+    res.append(r)
+
+get = lambda key: np.array([r[key] for r in res])
+B_, C_, E_ = get(&quot;B&quot;), get(&quot;C&quot;), get(&quot;E&quot;)
+vE_, aE_ = get(&quot;vE&quot;), get(&quot;aE&quot;)
+w2_, w3_, e2_, e3_ = get(&quot;w2&quot;), get(&quot;w3&quot;), get(&quot;e2&quot;), get(&quot;e3&quot;)
+vS2_, vS3_ = get(&quot;vS2&quot;), get(&quot;vS3&quot;)
+
+
+# ===================== DİNAMİKA =====================
+w1 = omega1
+# Gətirilmiş ətalət momenti (krivoşipə)
+J_pr = (J_S1 + J_m
+        + m2 * np.sum(vS2_**2, axis=1) / w1**2 + J_S2 * (w2_ / w1)**2
+        + m3 * np.sum(vS3_**2, axis=1) / w1**2 + J_S3 * (w3_ / w1)**2)
+
+# Gətirilmiş müqavimət momenti: Fm (işçi gedişdə) + ağırlıq qüvvələri
+vEy = vE_[:, 1]
+working = vEy &gt; 0 if WORK_UP else vEy &lt; 0
+F_res = np.where(working, -np.sign(vEy) * F_m, 0.0)        # hərəkətə əks
+P_force = F_res * vEy                                       # gücü (mənfi)
+P_grav = -m2 * g * vS2_[:, 1] - m3 * g * vS3_[:, 1]
+M_c = (P_force + P_grav) / w1                                # N·m (mənfi = müqavimət)
+
+dphi = 2 * np.pi / N
+A_c = np.concatenate([[0], np.cumsum(M_c)[:-1]]) * dphi     # müqavimət işi
+M_d = -np.sum(M_c) * dphi / (2 * np.pi)                     # sabit hərəkətverici moment
+A_d = M_d * phis
+dA = A_d + A_c                                               # artıq iş ΔA(φ)
+
+# Volan (Merkalov üsulu): dəyişən hissənin kinetik enerjisi çıxılır
+T_var = 0.5 * (J_pr - (J_S1 + J_m)) * w1**2
+dT_I = dA - T_var
+dT_max = dT_I.max() - dT_I.min()
+J_I = dT_max / (delta * w1**2)                 # 1-ci qrup bəndlərin tələb olunan ətaləti
+J_fly = J_I - (J_S1 + J_m)                     # volanın ətalət momenti
+
+# Sadələşdirilmiş (Jpr ≈ const) hesab da müqayisə üçün
+J_fly_simple = (dA.max() - dA.min()) / (delta * w1**2) - J_pr.mean()
+
+# ===================== NƏTİCƏLƏR =====================
+print(&quot;=&quot; * 60)
+print(&quot; Tapşırıq 18, variant 7 - Nuriyev Kənan&quot;)
+print(&quot;=&quot; * 60)
+L_AD = np.hypot(x_D, y_D)
+s, l = min(l_AB, l_BC, l_CD, L_AD), max(l_AB, l_BC, l_CD, L_AD)
+print(f&quot;l_AD = {L_AD:.4f} m,  l_BE = {l_BE:.3f} m&quot;)
+print(f&quot;Qrashof şərti: s+l = {s+l:.3f} &lt;= p+q = {l_AB+l_BC+l_CD+L_AD-s-l:.3f}&quot;
+      f&quot;  -&gt; {&#x27;krivoşip-yelləncək&#x27; if s + l &lt;= l_AB+l_BC+l_CD+L_AD-s-l else &#x27;yox&#x27;}&quot;)
+print(f&quot;E nöqtəsinin şaquli gedişi  H = {E_[:,1].max()-E_[:,1].min():.4f} m&quot;)
+print(f&quot;|vE|max = {np.linalg.norm(vE_,axis=1).max():.3f} m/s,&quot;
+      f&quot;  |aE|max = {np.linalg.norm(aE_,axis=1).max():.2f} m/s²&quot;)
+print(f&quot;ω2: [{w2_.min():.3f}; {w2_.max():.3f}] rad/s,  &quot;
+      f&quot;ω3: [{w3_.min():.3f}; {w3_.max():.3f}] rad/s&quot;)
+print(f&quot;ε2: [{e2_.min():.2f}; {e2_.max():.2f}] rad/s², &quot;
+      f&quot;ε3: [{e3_.min():.2f}; {e3_.max():.2f}] rad/s²&quot;)
+print(f&quot;Jpr: [{J_pr.min():.4f}; {J_pr.max():.4f}] kq·m²&quot;)
+print(f&quot;Hərəkətverici moment  Md = {M_d:.2f} N·m&quot;)
+print(f&quot;Artıq işin maksimal dəyişməsi ΔA = {dA.max()-dA.min():.2f} C&quot;)
+print(f&quot;Volanın ətalət momenti (Merkalov):    J_vol = {J_fly:.3f} kq·m²&quot;)
+print(f&quot;Volanın ətalət momenti (sadələşmiş):  J_vol = {J_fly_simple:.3f} kq·m²&quot;)
+
+# Cədvəl: hər 30°-dən bir
+print(&quot;\n φ,°   vE,m/s   aE,m/s²   ω2      ω3      ε2       ε3     Jpr     Mc,N·m&quot;)
+for k in range(0, N, N // 12):
+    print(f&quot;{np.degrees(phis[k]):5.0f} {np.linalg.norm(vE_[k]):7.3f} &quot;
+          f&quot;{np.linalg.norm(aE_[k]):8.2f} {w2_[k]:7.3f} {w3_[k]:7.3f} &quot;
+          f&quot;{e2_[k]:8.2f} {e3_[k]:8.2f} {J_pr[k]:7.4f} {M_c[k]:8.2f}&quot;)
+
+# ===================== QRAFİKLƏR =====================
+deg = np.degrees(phis)
+fig, ax = plt.subplots(3, 2, figsize=(12, 10))
+fig.suptitle(&quot;Tapşırıq 18, variant 7 (Nuriyev Kənan)&quot;, fontsize=14)
+ax[0, 0].plot(deg, E_[:, 1] - E_[:, 1].min()); ax[0, 0].set_title(&quot;E-nin şaquli yerdəyişməsi, m&quot;)
+ax[0, 1].plot(deg, vE_[:, 1], label=&quot;vEy&quot;); ax[0, 1].plot(deg, vE_[:, 0], label=&quot;vEx&quot;)
+ax[0, 1].set_title(&quot;E-nin sürəti, m/s&quot;); ax[0, 1].legend()
+ax[1, 0].plot(deg, w2_, label=&quot;ω2&quot;); ax[1, 0].plot(deg, w3_, label=&quot;ω3&quot;)
+ax[1, 0].set_title(&quot;Bucaq sürətləri, rad/s&quot;); ax[1, 0].legend()
+ax[1, 1].plot(deg, e2_, label=&quot;ε2&quot;); ax[1, 1].plot(deg, e3_, label=&quot;ε3&quot;)
+ax[1, 1].set_title(&quot;Bucaq təcilləri, rad/s²&quot;); ax[1, 1].legend()
+ax[2, 0].plot(deg, M_c, label=&quot;Mc&quot;); ax[2, 0].axhline(M_d, color=&quot;r&quot;, label=&quot;Md&quot;)
+ax[2, 0].set_title(&quot;Gətirilmiş momentlər, N·m&quot;); ax[2, 0].legend()
+ax[2, 1].plot(deg, dA, label=&quot;ΔA (artıq iş)&quot;); ax[2, 1].plot(deg, dT_I, label=&quot;ΔT_I&quot;)
+ax[2, 1].set_title(&quot;Artıq iş, C&quot;); ax[2, 1].legend()
+for a in ax.flat:
+    a.set_xlabel(&quot;φ1, °&quot;); a.grid(alpha=.3); a.set_xlim(0, 360)
+plt.tight_layout()
+plt.savefig(&quot;qrafikler_18_7.png&quot;, dpi=130)
+
+# ===================== ANİMASİYA =====================
+fig2, axm = plt.subplots(figsize=(6, 8))
+axm.set_aspect(&quot;equal&quot;); axm.grid(alpha=.3)
+pts = np.vstack([B_, C_, E_, [A, D]])
+axm.set_xlim(pts[:, 0].min() - .05, pts[:, 0].max() + .05)
+axm.set_ylim(pts[:, 1].min() - .05, pts[:, 1].max() + .05)
+axm.plot(E_[:, 0], E_[:, 1], &quot;r--&quot;, lw=1, label=&quot;E-nin trayektoriyası&quot;)
+axm.plot(*A, &quot;k^&quot;, ms=12); axm.plot(*D, &quot;k^&quot;, ms=12)
+axm.text(*A, &quot;  A&quot;); axm.text(*D, &quot;  D&quot;)
+l1, = axm.plot([], [], &quot;b-o&quot;, lw=3, label=&quot;1 (AB)&quot;)
+l2, = axm.plot([], [], &quot;g-o&quot;, lw=3, label=&quot;2 (BCE)&quot;)
+l3, = axm.plot([], [], &quot;m-o&quot;, lw=3, label=&quot;3 (CD)&quot;)
+txt = axm.text(0.02, 0.97, &quot;&quot;, transform=axm.transAxes, va=&quot;top&quot;)
+axm.legend(loc=&quot;lower right&quot;)
+
+
+def update(k):
+    l1.set_data([A[0], B_[k, 0]], [A[1], B_[k, 1]])
+    l2.set_data([B_[k, 0], C_[k, 0], E_[k, 0]], [B_[k, 1], C_[k, 1], E_[k, 1]])
+    l3.set_data([D[0], C_[k, 0]], [D[1], C_[k, 1]])
+    txt.set_text(f&quot;φ1 = {deg[k]:.0f}°&quot;)
+    return l1, l2, l3, txt
+
+
+anim = FuncAnimation(fig2, update, frames=range(0, N, 4), interval=30, blit=True)
+if __name__ == &quot;__main__&quot;:
+    import sys
+    if &quot;--save&quot; in sys.argv:
+        anim.save(&quot;animasiya_18_7.gif&quot;, writer=&quot;pillow&quot;, fps=30)
+    else:
+        plt.show()
+</pre>
+    </section>
+  </div>
+</main>
+
+<script>
+/*CALC-START*/
+const VARIANTS = {
+  lAB:[0.1,0.09,0.09,0.09,0.08,0.10,0.07,0.10,0.11,0.08],
+  lBC:[0.32,0.38,0.29,0.40,0.26,0.45,0.23,0.43,0.36,0.36],
+  lCD:[0.30,0.26,0.27,0.28,0.24,0.30,0.21,0.29,0.33,0.25],
+  x:[0.16,0.13,0.14,0.14,0.13,0.15,0.11,0.15,0.17,0.12],
+  y:[0.29,0.37,0.26,0.39,0.29,0.44,0.20,0.42,0.32,0.35],
+  w1:[10,11.7,11.0,8.60,12.9,11.4,11.2,16.7,5.90,15.6],
+  m1:[50,55,60,50,45,45,46,47,45,40],
+  m2:[9,11,8,12,8,13,7,13,11,10],
+  m3:[12,10,11,10,10,14,9,12,14,11],
+  JS1:[2.0,2.4,2.3,2.5,2.2,2.0,2.2,2.2,2.4,2.0],
+  JS2:[0.1,0.16,0.08,0.20,0.06,0.26,0.05,0.24,0.14,0.13],
+  JS3:[0.20,0.14,0.16,0.16,0.12,0.28,0.09,0.21,0.31,0.13],
+  Jm:[0.1,0.11,0.11,0.12,0.10,0.10,0.11,0.14,0.12,0.10],
+  Fm:[3.6,4.0,3.8,4.2,4.0,3.7,3.2,3.9,4.5,3.5],
+  delta:["1/6","1/7","1/8","1/7","1/6","1/5","1/6","1/7","1/8","1/5"]
+};
+
+function compute(p, N = 360) {
+  const g = 9.81, A = [0, 0], D = [p.x, p.y];
+  const lBE = p.k * p.lBC;
+  const w1s = p.dir * p.w1;
+  const perp = r => [-r[1], r[0]];
+  const res = [];
+  let Cprev = null;
+
+  for (let i = 0; i < N; i++) {
+    const phi = 2 * Math.PI * i / N;
+    const B = [p.lAB * Math.cos(phi), p.lAB * Math.sin(phi)];
+    const BD = [D[0] - B[0], D[1] - B[1]];
+    const d = Math.hypot(BD[0], BD[1]);
+    if (d > p.lBC + p.lCD || d < Math.abs(p.lBC - p.lCD))
+      throw new Error(`φ1 = ${(phi * 180 / Math.PI).toFixed(0)}° vəziyyətində mexanizm yığılmır (ölçüləri yoxlayın).`);
+    const a = (p.lBC ** 2 - p.lCD ** 2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(p.lBC ** 2 - a * a, 0));
+    const P = [B[0] + a * BD[0] / d, B[1] + a * BD[1] / d];
+    const n = [-BD[1] / d, BD[0] / d];
+    const C1 = [P[0] + h * n[0], P[1] + h * n[1]];
+    const C2 = [P[0] - h * n[0], P[1] - h * n[1]];
+    let C;
+    if (!Cprev) C = C1;
+    else C = Math.hypot(C1[0] - Cprev[0], C1[1] - Cprev[1]) < Math.hypot(C2[0] - Cprev[0], C2[1] - Cprev[1]) ? C1 : C2;
+    Cprev = C;
+    const rBC = [C[0] - B[0], C[1] - B[1]];
+    const rDC = [C[0] - D[0], C[1] - D[1]];
+    const E = [B[0] + p.k * rBC[0], B[1] + p.k * rBC[1]];
+    const rBE = [E[0] - B[0], E[1] - B[1]];
+
+    // sürətlər
+    const vB = [-w1s * B[1], w1s * B[0]];
+    const M = [[-rBC[1], rDC[1]], [rBC[0], -rDC[0]]];
+    const det = M[0][0] * M[1][1] - M[0][1] * M[1][0];
+    const solve = (b0, b1) => [(b0 * M[1][1] - M[0][1] * b1) / det, (M[0][0] * b1 - b0 * M[1][0]) / det];
+    const [w2, w3] = solve(-vB[0], -vB[1]);
+    const vE = [vB[0] + w2 * perp(rBE)[0], vB[1] + w2 * perp(rBE)[1]];
+    const S2 = [B[0] + 0.5 * rBC[0], B[1] + 0.5 * rBC[1]];
+    const S3 = [D[0] + 0.5 * rDC[0], D[1] + 0.5 * rDC[1]];
+    const rBS2 = [S2[0] - B[0], S2[1] - B[1]];
+    const rDS3 = [S3[0] - D[0], S3[1] - D[1]];
+    const vS2 = [vB[0] + w2 * perp(rBS2)[0], vB[1] + w2 * perp(rBS2)[1]];
+    const vS3 = [w3 * perp(rDS3)[0], w3 * perp(rDS3)[1]];
+
+    // təcillər (ε1 = 0)
+    const aB = [-w1s * w1s * B[0], -w1s * w1s * B[1]];
+    const rhs = [-aB[0] + w2 * w2 * rBC[0] - w3 * w3 * rDC[0], -aB[1] + w2 * w2 * rBC[1] - w3 * w3 * rDC[1]];
+    const [e2, e3] = solve(rhs[0], rhs[1]);
+    const aE = [aB[0] + e2 * perp(rBE)[0] - w2 * w2 * rBE[0], aB[1] + e2 * perp(rBE)[1] - w2 * w2 * rBE[1]];
+
+    res.push({ phi, B, C, E, S2, vE, aE, w2, w3, e2, e3, vS2, vS3 });
+  }
+
+  // dinamika
+  const w1 = p.w1, Jc = p.JS1 + p.Jm, Fm = p.Fm * 1000, dphi = 2 * Math.PI / N;
+  let Ac = 0, sumMc = 0;
+  for (const r of res) {
+    r.Jpr = Jc + p.m2 * (r.vS2[0] ** 2 + r.vS2[1] ** 2) / w1 ** 2 + p.JS2 * (r.w2 / w1) ** 2
+               + p.m3 * (r.vS3[0] ** 2 + r.vS3[1] ** 2) / w1 ** 2 + p.JS3 * (r.w3 / w1) ** 2;
+    const vEy = r.vE[1];
+    const working = p.work > 0 ? vEy > 0 : vEy < 0;
+    const F = working ? -Math.sign(vEy) * Fm : 0;
+    r.Mc = (F * vEy - p.m2 * g * r.vS2[1] - p.m3 * g * r.vS3[1]) / w1;
+    sumMc += r.Mc;
+  }
+  const Md = -sumMc * dphi / (2 * Math.PI);
+  for (const r of res) {
+    r.Ac = Ac; Ac += r.Mc * dphi;
+    r.dA = Md * r.phi + r.Ac;
+    r.dTI = r.dA - 0.5 * (r.Jpr - Jc) * w1 ** 2;
+  }
+  const mm = a => [Math.min(...a), Math.max(...a)];
+  const [dTmin, dTmax] = mm(res.map(r => r.dTI));
+  const [dAmin, dAmax] = mm(res.map(r => r.dA));
+  const JI = (dTmax - dTmin) / (p.delta * w1 ** 2);
+  const Jfly = JI - Jc;
+
+  // ω1-in dəyişməsi: ½·J(φ)·ω² = ½·J(0)·ω0² + ΔA(φ),  orta qiymət = ω1
+  const omegaCurve = Jadd => {
+    const J0 = res[0].Jpr + Jadd;
+    let w0 = w1, curve = null;
+    for (let it = 0; it < 200; it++) {
+      curve = res.map(r => { const v = (J0 * w0 * w0 + 2 * r.dA) / (r.Jpr + Jadd); return v > 0 ? Math.sqrt(v) : NaN; });
+      if (curve.some(isNaN)) return null;
+      const mean = (Math.max(...curve) + Math.min(...curve)) / 2;
+      if (Math.abs(mean - w1) < 1e-10) break;
+      w0 += w1 - mean;
+    }
+    return curve;
+  };
+  const wFly = omegaCurve(Jfly), wNo = omegaCurve(0);
+  res.forEach((r, i) => { r.w1f = wFly ? wFly[i] : NaN; r.w1n = wNo ? wNo[i] : NaN; });
+  const wfMax = wFly ? Math.max(...wFly) : NaN, wfMin = wFly ? Math.min(...wFly) : NaN;
+  const wnMax = wNo ? Math.max(...wNo) : NaN, wnMin = wNo ? Math.min(...wNo) : NaN;
+
+  const LAD = Math.hypot(p.x, p.y);
+  const L = [p.lAB, p.lBC, p.lCD, LAD].sort((a, b) => a - b);
+  const Ey = mm(res.map(r => r.E[1]));
+  return {
+    res, Md, Jfly, JI, dA: dAmax - dAmin, LAD, lBE,
+    wfMax, wfMin, dFly: (wfMax - wfMin) / w1, wnMax, wnMin, dNo: wNo ? (wnMax - wnMin) / w1 : NaN, hasNo: !!wNo,
+    grashof: L[0] + L[3] <= L[1] + L[2], crankMin: p.lAB === L[0],
+    sL: L[0] + L[3], pq: L[1] + L[2],
+    H: Ey[1] - Ey[0],
+    vEmax: Math.max(...res.map(r => Math.hypot(...r.vE))),
+    aEmax: Math.max(...res.map(r => Math.hypot(...r.aE))),
+    w2: mm(res.map(r => r.w2)), w3: mm(res.map(r => r.w3)),
+    e2: mm(res.map(r => r.e2)), e3: mm(res.map(r => r.e3)),
+    Jpr: mm(res.map(r => r.Jpr))
+  };
+}
+
+function parseDelta(s) {
+  s = String(s).trim().replace(",", ".");
+  if (s.includes("/")) { const [a, b] = s.split("/").map(Number); return a / b; }
+  return Number(s);
+}
+/*CALC-END*/
+
+// ===================== İnterfeys =====================
+const $ = id => document.getElementById(id);
+const FIELDS = ["lAB","lBC","lCD","x","y","w1","m1","m2","m3","JS1","JS2","JS3","Jm","Fm","delta"];
+const vsel = $("variant");
+for (let i = 0; i < 10; i++) vsel.add(new Option(`Variant ${i + 1}`, i));
+vsel.value = 6;
+function fillVariant(i) { for (const f of FIELDS) $(f).value = VARIANTS[f][i]; $("k").value = 1.6; }
+vsel.onchange = () => { fillVariant(+vsel.value); run(); };
+fillVariant(6);
+
+let R = null, frame = 0, playing = true;
+const f = (v, n = 3) => Number(v).toFixed(n).replace(".", ",");
+
+function readParams() {
+  const p = {};
+  for (const id of ["lAB","lBC","lCD","x","y","w1","m1","m2","m3","JS1","JS2","JS3","Jm","Fm","k"]) {
+    const v = parseFloat(String($(id).value).replace(",", "."));
+    if (!isFinite(v)) throw new Error(`"${id}" sahəsində düzgün rəqəm yazın.`);
+    p[id] = v;
+  }
+  p.delta = parseDelta($("delta").value);
+  if (!(p.delta > 0)) throw new Error("δ düzgün deyil (məs. 1/6).");
+  if (p.w1 <= 0 || p.lAB <= 0 || p.lBC <= 0 || p.lCD <= 0) throw new Error("Uzunluqlar və ω1 müsbət olmalıdır.");
+  p.dir = +$("dir").value; p.work = +$("work").value;
+  return p;
+}
+
+function whoText() {
+  const a = [];
+  if ($("stu").value.trim()) a.push("Tələbə: " + $("stu").value.trim());
+  if ($("grp").value.trim()) a.push("Qrup: " + $("grp").value.trim());
+  a.push("Variant: 18-" + (+$("variant").value + 1));
+  if ($("tch").value.trim()) a.push("Müəllim: " + $("tch").value.trim());
+  return a.join("   ·   ");
+}
+function run() {
+  $("err").textContent = "";
+  $("who").textContent = whoText();
+  try { R = compute(readParams()); }
+  catch (e) { $("err").textContent = e.message; R = null; $("sum").innerHTML = ""; $("tbl").innerHTML = ""; return; }
+  const s = [
+    ["l<sub>AD</sub>", f(R.LAD, 4) + " m"],
+    ["l<sub>BE</sub>", f(R.lBE, 3) + " m"],
+    ["Qrashof şərti (s+l ≤ p+q)", `${f(R.sL)} ≤ ${f(R.pq)} → ${R.grashof && R.crankMin ? "krivoşip-yelləncək" : "ödənmir"}`],
+    ["E-nin şaquli gedişi H", f(R.H, 4) + " m"],
+    ["|v<sub>E</sub>|<sub>max</sub>", f(R.vEmax) + " m/s"],
+    ["|a<sub>E</sub>|<sub>max</sub>", f(R.aEmax, 2) + " m/s²"],
+    ["ω<sub>2</sub> (min; max)", `${f(R.w2[0])}; ${f(R.w2[1])} rad/s`],
+    ["ω<sub>3</sub> (min; max)", `${f(R.w3[0])}; ${f(R.w3[1])} rad/s`],
+    ["ε<sub>2</sub> (min; max)", `${f(R.e2[0], 2)}; ${f(R.e2[1], 2)} rad/s²`],
+    ["ε<sub>3</sub> (min; max)", `${f(R.e3[0], 2)}; ${f(R.e3[1], 2)} rad/s²`],
+    ["J<sub>pr</sub> (min; max)", `${f(R.Jpr[0], 4)}; ${f(R.Jpr[1], 4)} kq·m²`],
+    ["Hərəkətverici moment M<sub>d</sub>", f(R.Md, 2) + " N·m"],
+    ["Artıq işin dəyişməsi ΔA<sub>max</sub>", f(R.dA, 2) + " C"],
+    ["Volanın ətalət momenti J<sub>vol</sub>", f(R.Jfly, 3) + " kq·m²"],
+    ["ω<sub>1</sub> volanla (min; max)", `${f(R.wfMin)}; ${f(R.wfMax)} rad/s`],
+    ["δ volanla = (ω<sub>max</sub>−ω<sub>min</sub>)/ω<sub>ort</sub>", `${f(R.dFly, 4)} (≈ 1/${f(1 / R.dFly, 1)})`],
+    ["ω<sub>1</sub> volansız (min; max)", R.hasNo ? `${f(R.wnMin)}; ${f(R.wnMax)} rad/s` : "mexanizm dayanır"],
+    ["δ volansız", R.hasNo ? `${f(R.dNo, 4)} (≈ 1/${f(1 / R.dNo, 1)})` : "—"]
+  ];
+  $("sum").innerHTML = s.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join("");
+
+  let t = "<tr><th>φ<sub>1</sub>, °</th><th>x<sub>E</sub>, m</th><th>y<sub>E</sub>, m</th><th>|v<sub>E</sub>|, m/s</th><th>|a<sub>E</sub>|, m/s²</th><th>ω<sub>1</sub> (volanla)</th><th>ω<sub>2</sub></th><th>ω<sub>3</sub></th><th>ε<sub>2</sub></th><th>ε<sub>3</sub></th><th>J<sub>pr</sub></th><th>M<sub>c</sub>, N·m</th><th>ΔA, C</th></tr>";
+  for (let i = 0; i <= 360; i += 30) {
+    const r = R.res[i % 360];
+    t += `<tr><td>${i}</td><td>${f(r.E[0], 4)}</td><td>${f(r.E[1], 4)}</td><td>${f(Math.hypot(...r.vE))}</td><td>${f(Math.hypot(...r.aE), 2)}</td><td>${f(r.w1f, 4)}</td><td>${f(r.w2)}</td><td>${f(r.w3)}</td><td>${f(r.e2, 2)}</td><td>${f(r.e3, 2)}</td><td>${f(r.Jpr, 4)}</td><td>${f(r.Mc, 2)}</td><td>${f(i === 360 ? 0 : r.dA, 2)}</td></tr>`;
+  }
+  $("tbl").innerHTML = t;
+
+  const deg = R.res.map(r => r.phi * 180 / Math.PI);
+  plot("p1", "E-nin şaquli yerdəyişməsi s, m", deg, [{ y: R.res.map(r => r.E[1] - Math.min(...R.res.map(q => q.E[1]))), c: "#1f5fbf", n: "s" }]);
+  plot("p2", "E-nin sürəti, m/s", deg, [{ y: R.res.map(r => r.vE[1]), c: "#1f5fbf", n: "vEy" }, { y: R.res.map(r => r.vE[0]), c: "#e07b00", n: "vEx" }]);
+  plot("p3", "Bucaq sürətləri, rad/s", deg, [{ y: R.res.map(r => r.w2), c: "#1f5fbf", n: "ω2" }, { y: R.res.map(r => r.w3), c: "#e07b00", n: "ω3" }]);
+  plot("p4", "Bucaq təcilləri, rad/s²", deg, [{ y: R.res.map(r => r.e2), c: "#1f5fbf", n: "ε2" }, { y: R.res.map(r => r.e3), c: "#e07b00", n: "ε3" }]);
+  plot("p5", "Gətirilmiş momentlər, N·m", deg, [{ y: R.res.map(r => r.Mc), c: "#1f5fbf", n: "Mc" }, { y: R.res.map(() => R.Md), c: "#c62828", n: "Md" }]);
+  plot("p6", "Artıq iş, C", deg, [{ y: R.res.map(r => r.dA), c: "#1f5fbf", n: "ΔA" }, { y: R.res.map(r => r.dTI), c: "#2e7d32", n: "ΔT_I" }]);
+  const w1avg = +$("w1").value;
+  plot("p7", "ω1-in dəyişməsi (volanla), rad/s", deg, [
+    { y: R.res.map(r => r.w1f), c: "#1f5fbf", n: "ω1" },
+    { y: R.res.map(() => R.wfMax), c: "#c62828", n: "ωmax", dash: true },
+    { y: R.res.map(() => w1avg), c: "#2e7d32", n: "ωort", dash: true },
+    { y: R.res.map(() => R.wfMin), c: "#e07b00", n: "ωmin", dash: true }]);
+  if (R.hasNo) plot("p8", "ω1-in dəyişməsi: volanlı və volansız, rad/s", deg, [
+    { y: R.res.map(r => r.w1n), c: "#c62828", n: "volansız" },
+    { y: R.res.map(r => r.w1f), c: "#1f5fbf", n: "volanla" },
+    { y: R.res.map(() => w1avg), c: "#2e7d32", n: "ωort", dash: true }]);
+  else { const c = $("p8").getContext("2d"); c.clearRect(0, 0, 600, 380); c.font = "16px Segoe UI, Arial"; c.fillStyle = "#b3261e"; c.fillText("Volansız mexanizm dövrü tamamlaya bilmir (ω → 0).", 40, 190); }
+  drawPlan();
+}
+
+// ===================== Vəziyyətlər planı =====================
+function viridis(t) {
+  const st = [[68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],[31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37]];
+  const x = Math.min(Math.max(t, 0), 1) * (st.length - 1), i = Math.min(Math.floor(x), st.length - 2), u = x - i;
+  return `rgb(${st[i].map((c, k) => Math.round(c + (st[i + 1][k] - c) * u)).join(",")})`;
+}
+
+function drawPlan() {
+  const cv = $("plan"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  if (!R) return;
+  let n = Math.round(+$("nPos").value);
+  if (!(n >= 2)) n = 2; if (n > 40) n = 40; $("nPos").value = n;
+  const mode = $("trj").value;
+  const D = [+$("x").value, +$("y").value];
+  // dəqiq bucaq üçün vəziyyət (budaq ən yaxın hesab nöqtəsinə görə seçilir)
+  const lAB = +$("lAB").value, lBC = +$("lBC").value, lCD = +$("lCD").value, k = +$("k").value;
+  const posAt = phi => {
+    const ref = R.res[Math.round(phi / (2 * Math.PI) * 360) % 360].C;
+    const B = [lAB * Math.cos(phi), lAB * Math.sin(phi)];
+    const BD = [D[0] - B[0], D[1] - B[1]], d = Math.hypot(...BD);
+    const a = (lBC ** 2 - lCD ** 2 + d * d) / (2 * d), h = Math.sqrt(Math.max(lBC ** 2 - a * a, 0));
+    const Pm = [B[0] + a * BD[0] / d, B[1] + a * BD[1] / d], nn = [-BD[1] / d, BD[0] / d];
+    const C1 = [Pm[0] + h * nn[0], Pm[1] + h * nn[1]], C2 = [Pm[0] - h * nn[0], Pm[1] - h * nn[1]];
+    const C = Math.hypot(C1[0] - ref[0], C1[1] - ref[1]) <= Math.hypot(C2[0] - ref[0], C2[1] - ref[1]) ? C1 : C2;
+    return { B, C, E: [B[0] + k * (C[0] - B[0]), B[1] + k * (C[1] - B[1])] };
+  };
+  const pts = [[0, 0], D];
+  for (const r of R.res) pts.push(r.B, r.C, r.E);
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0]));
+  let y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  const px = (x1 - x0) * 0.06 + 0.005, py = (y1 - y0) * 0.04 + 0.005;
+  x0 -= px; x1 += px * 1.6; y0 -= py * 1.4; y1 += py;
+  const Lm = 120, Rm = 40, Tm = 80, Bm = 150;
+  const sc = Math.min((W - Lm - Rm) / (x1 - x0), (H - Tm - Bm) / (y1 - y0));
+  const pw = (x1 - x0) * sc, ph = (y1 - y0) * sc;
+  const ox = Lm + (W - Lm - Rm - pw) / 2, oy = Tm + (H - Tm - Bm - ph) / 2;
+  const P = q => [ox + (q[0] - x0) * sc, oy + ph - (q[1] - y0) * sc];
+
+  // başlıq
+  const vn = +$("variant").value + 1;
+  ctx.fillStyle = "#1d2533"; ctx.font = "30px Segoe UI, Arial"; ctx.textAlign = "center";
+  ctx.fillText(`Mexanizmin vəziyyətlər planı (tapşırıq 18, variant ${vn})`, W / 2, 46);
+
+  // şəbəkə və oxlar
+  ctx.font = "22px Segoe UI, Arial"; ctx.lineWidth = 1;
+  for (const t of niceTicks(x0, x1, 7)) {
+    const X = P([t, 0])[0]; ctx.strokeStyle = "#e6e9ef"; ctx.beginPath(); ctx.moveTo(X, oy); ctx.lineTo(X, oy + ph); ctx.stroke();
+    ctx.fillStyle = "#1d2533"; ctx.textAlign = "center"; ctx.fillText(t.toFixed(2), X, oy + ph + 30);
+  }
+  for (const t of niceTicks(y0, y1, 8)) {
+    const Y = P([0, t])[1]; ctx.strokeStyle = "#e6e9ef"; ctx.beginPath(); ctx.moveTo(ox, Y); ctx.lineTo(ox + pw, Y); ctx.stroke();
+    ctx.fillStyle = "#1d2533"; ctx.textAlign = "right"; ctx.fillText(t.toFixed(1), ox - 10, Y + 7);
+  }
+  ctx.strokeStyle = "#1d2533"; ctx.lineWidth = 1.5; ctx.strokeRect(ox, oy, pw, ph);
+  ctx.textAlign = "center"; ctx.fillText("x, m", ox + pw / 2, oy + ph + 68);
+  ctx.save(); ctx.translate(ox - 78, oy + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText("y, m", 0, 0); ctx.restore();
+
+  // trayektoriyalar
+  const path = key => { ctx.beginPath(); R.res.forEach((q, k) => { const p = P(q[key]); k ? ctx.lineTo(...p) : ctx.moveTo(...p); }); ctx.closePath(); ctx.stroke(); };
+  ctx.setLineDash([8, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = "#000";
+  path("E");
+  if (mode !== "E") path("S2");
+  if (mode === "EC") path("C");
+  ctx.setLineDash([]);
+
+  // vəziyyətlər
+  const lw = n > 24 ? 1.5 : 2.4, dotR = n > 24 ? 4 : 5.5, fs = n > 24 ? 15 : 20, off = n > 24 ? 30 : 42;
+  for (let j = 0; j < n; j++) {
+    const r = posAt(2 * Math.PI * j / n), col = viridis(j / (n - 1));
+    const A = P([0, 0]), B = P(r.B), C = P(r.C), E = P(r.E), Dp = P(D);
+    ctx.strokeStyle = col; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...B); ctx.lineTo(...E); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...Dp); ctx.lineTo(...C); ctx.stroke();
+    ctx.fillStyle = col;
+    for (const q of [B, C, E]) { ctx.beginPath(); ctx.arc(q[0], q[1], dotR, 0, 7); ctx.fill(); }
+    // nömrə: B-dən kənara
+    const dx = B[0] - A[0], dy = B[1] - A[1], dl = Math.hypot(dx, dy) || 1;
+    ctx.fillStyle = "#1d2533"; ctx.font = fs + "px Segoe UI, Arial"; ctx.textAlign = "center";
+    ctx.fillText(String(j), B[0] + dx / dl * off, B[1] + dy / dl * off + fs / 3);
+  }
+
+  // dayaqlar
+  const tri = (q, t, ddx) => { ctx.fillStyle = "#e00000"; ctx.beginPath(); ctx.moveTo(q[0], q[1] - 17); ctx.lineTo(q[0] - 15, q[1] + 11); ctx.lineTo(q[0] + 15, q[1] + 11); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#1d2533"; ctx.font = "28px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.fillText(t, q[0] + ddx, q[1] + (t === "A" ? 40 : 6)); };
+  tri(P([0, 0]), "A", 16); tri(P(D), "D", 22);
+  ctx.fillStyle = "#1d2533"; ctx.font = "22px Segoe UI, Arial"; ctx.textAlign = "center";
+  ctx.fillText(whoText(), W / 2, H - 22);
+}
+$("nPos").oninput = () => { if ($("nPos").value !== "") drawPlan(); }; $("nPos").onchange = drawPlan; $("trj").onchange = drawPlan;
+["stu","grp","tch"].forEach(id => $(id).addEventListener("input", () => { $("who").textContent = whoText(); drawPlan(); }));
+$("savePlan").onclick = () => {
+  const a = document.createElement("a");
+  a.download = `veziyyetler_plani_variant_${+$("variant").value + 1}.png`;
+  a.href = $("plan").toDataURL("image/png"); a.click();
+};
+
+function niceTicks(lo, hi, n = 6) {
+  const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const ticks = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-12; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+
+function plot(id, title, xs, series) {
+  const cv = $(id), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  const L = 70, Rm = 15, T = 40, Bm = 45;
+  ctx.clearRect(0, 0, W, H);
+  let lo = Infinity, hi = -Infinity;
+  for (const s of series) for (const v of s.y) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+  const X = v => L + (v / 360) * (W - L - Rm), Y = v => T + (hi - v) / (hi - lo) * (H - T - Bm);
+  ctx.font = "15px Segoe UI, Arial"; ctx.fillStyle = "#1d2533"; ctx.fillText(title, L, 24);
+  ctx.font = "12px Segoe UI, Arial"; ctx.strokeStyle = "#e6e9ef"; ctx.fillStyle = "#5d6878";
+  for (const t of niceTicks(lo, hi)) { ctx.beginPath(); ctx.moveTo(L, Y(t)); ctx.lineTo(W - Rm, Y(t)); ctx.stroke(); ctx.textAlign = "right"; ctx.fillText(String(+t.toPrecision(6)).replace(".", ","), L - 6, Y(t) + 4); }
+  for (let t = 0; t <= 360; t += 60) { ctx.beginPath(); ctx.moveTo(X(t), T); ctx.lineTo(X(t), H - Bm); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(t + "°", X(t), H - Bm + 16); }
+  ctx.fillText("φ1", (W + L) / 2, H - 8);
+  if (lo < 0 && hi > 0) { ctx.strokeStyle = "#9aa4b2"; ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - Rm, Y(0)); ctx.stroke(); }
+  ctx.strokeStyle = "#9aa4b2"; ctx.strokeRect(L, T, W - L - Rm, H - T - Bm);
+  series.forEach((s, k) => {
+    ctx.strokeStyle = s.c; ctx.lineWidth = 2; ctx.setLineDash(s.dash ? [7, 5] : []); ctx.beginPath();
+    s.y.forEach((v, i) => i ? ctx.lineTo(X(xs[i]), Y(v)) : ctx.moveTo(X(xs[i]), Y(v)));
+    ctx.lineTo(X(360), Y(s.y[0])); ctx.stroke(); ctx.lineWidth = 1; ctx.setLineDash([]);
+    ctx.fillStyle = s.c; ctx.textAlign = "left"; ctx.fillRect(W - Rm - 110, T + 8 + k * 18, 14, 3);
+    ctx.fillStyle = "#1d2533"; ctx.fillText(s.n, W - Rm - 90, T + 13 + k * 18);
+  });
+}
+
+function drawMech(i) {
+  const cv = $("anim"), ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  if (!R) return;
+  const pts = [[0, 0], [+$("x").value, +$("y").value]];
+  for (const r of R.res) pts.push(r.B, r.C, r.E);
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const TOP = 250;   // yuxarıda izah lövhəsi üçün yer
+  const sc = Math.min((W - 160) / (x1 - x0 || 1), (H - TOP - 70) / (y1 - y0 || 1));
+  const ox = (W - (x1 - x0) * sc) / 2, bm = 50 + ((H - TOP - 50) - (y1 - y0) * sc) / 2;
+  const P = q => [ox + (q[0] - x0) * sc, H - bm - (q[1] - y0) * sc];
+  const A = P([0, 0]), D = P(pts[1]);
+  const r = R.res[i];
+  const B = P(r.B), C = P(r.C), E = P(r.E);
+
+  ctx.setLineDash([6, 5]); ctx.strokeStyle = "#c62828"; ctx.lineWidth = 1.5; ctx.beginPath();
+  R.res.forEach((q, k) => { const e = P(q.E); k ? ctx.lineTo(...e) : ctx.moveTo(...e); }); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = "#9aa4b2"; ctx.beginPath();
+  R.res.forEach((q, k) => { const b = P(q.B); k ? ctx.lineTo(...b) : ctx.moveTo(...b); }); ctx.closePath(); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const support = p => { ctx.fillStyle = "#1d2533"; ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(p[0] - 16, p[1] + 24); ctx.lineTo(p[0] + 16, p[1] + 24); ctx.closePath(); ctx.fill();
+    for (let k = -18; k <= 14; k += 8) { ctx.beginPath(); ctx.moveTo(p[0] + k, p[1] + 32); ctx.lineTo(p[0] + k + 6, p[1] + 26); ctx.strokeStyle = "#1d2533"; ctx.stroke(); } };
+  support(A); support(D);
+  const link = (a, b, c) => { ctx.strokeStyle = c; ctx.lineWidth = 7; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.lineWidth = 1; };
+  link(A, B, "#1f5fbf"); link(B, E, "#2e7d32"); link(D, C, "#8e24aa");
+  const joint = (p, t) => { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1d2533"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.fill(); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.fillStyle = "#1d2533"; ctx.font = "bold 22px Segoe UI, Arial"; ctx.fillText(t, p[0] + 13, p[1] - 10); };
+  // kütlə mərkəzləri S2, S3
+  const S2 = P(r.S2), S3 = P([(r.C[0] + pts[1][0]) / 2, (r.C[1] + pts[1][1]) / 2]);
+  const mass = (p, t) => { ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1d2533"; ctx.lineWidth = 2; ctx.fillRect(p[0] - 6, p[1] - 6, 12, 12); ctx.strokeRect(p[0] - 6, p[1] - 6, 12, 12);
+    ctx.lineWidth = 1; ctx.fillStyle = "#1d2533"; ctx.font = "italic 17px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.fillText(t, p[0] + 10, p[1] + 20); };
+  mass(S2, "S2"); mass(S3, "S3");
+  // bənd nömrələri
+  const num = (a, b, t, c, side) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const px = mx - dy / L * 24 * side, py = my + dx / L * 24 * side;
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, py, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 17px Segoe UI, Arial"; ctx.textAlign = "center"; ctx.fillText(t, px, py + 6); ctx.textAlign = "left"; };
+  num(A, B, "1", "#1f5fbf", 1); num(C, E, "2", "#2e7d32", 1); num(D, C, "3", "#8e24aa", -1);
+  joint(A, "A"); joint(D, "D"); joint(B, "B"); joint(C, "C"); joint(E, "E");
+  // E-nin sürət vektoru və Fm qüvvəsi
+  const arrow = (p, vx, vy, c, w, t, tdx, tdy) => { const q = [p[0] + vx, p[1] + vy], L = Math.hypot(vx, vy); if (L < 4) return;
+    const ux = vx / L, uy = vy / L; ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(q[0] - ux * 12, q[1] - uy * 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(...q); ctx.lineTo(q[0] - ux * 16 - uy * 8, q[1] - uy * 16 + ux * 8); ctx.lineTo(q[0] - ux * 16 + uy * 8, q[1] - uy * 16 - ux * 8); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 1; ctx.font = "bold 17px Segoe UI, Arial"; ctx.textAlign = "left"; ctx.fillText(t, q[0] + tdx, q[1] + tdy); };
+  const vmax = R.vEmax || 1, kv = 95 / vmax;
+  arrow(E, r.vE[0] * kv, -r.vE[1] * kv, "#d81b60", 4, "vE", 8, 6);
+  const working = (+$("work").value > 0) ? r.vE[1] > 0 : r.vE[1] < 0;
+  if (working) arrow([E[0] - 22, E[1]], 0, (r.vE[1] > 0 ? 1 : -1) * 80, "#000", 5, "Fm", -34, r.vE[1] > 0 ? 18 : -6);
+  // izah lövhəsi
+  const lx = 16, ly = 44; ctx.fillStyle = "rgba(244,246,249,.95)"; ctx.strokeStyle = "#c9d1dc"; ctx.fillRect(lx, ly, W - 32, 190); ctx.strokeRect(lx, ly, W - 32, 190);
+  const leg = [
+    ["line", "#1f5fbf", "1 — krivoşip AB: A ətrafında tam dövr edir (aparıcı bənd)"],
+    ["line", "#2e7d32", "2 — sürgüqolu BC və uzantısı CE (l_BE = 1,6·l_BC)"],
+    ["line", "#8e24aa", "3 — yelləncək CD: D ətrafında yellənir, tam dövr etmir"],
+    ["tri", "#1d2533", "A, D — sabit dayaqlar;  ○ B, C, E — oynaqlar;  □ S2, S3 — kütlə mərkəzləri"],
+    ["dash", "#c62828", "E nöqtəsinin trayektoriyası;   boz qırıq dairə — B nöqtəsinin yolu"],
+    ["arr", "#d81b60", "vE — E nöqtəsinin sürət vektoru (uzunluğu sürətə mütənasibdir)"],
+    ["arr", "#000", "Fm — müqavimət qüvvəsi: yalnız işçi gedişdə görünür"]];
+  ctx.font = "16px Segoe UI, Arial"; ctx.textAlign = "left";
+  leg.forEach(([k, c, t], j) => { const y = ly + 22 + j * 25, x = lx + 14;
+    ctx.strokeStyle = c; ctx.fillStyle = c;
+    if (k === "line") { ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 34, y - 5); ctx.stroke(); }
+    if (k === "dash") { ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 34, y - 5); ctx.stroke(); ctx.setLineDash([]); }
+    if (k === "tri") { ctx.beginPath(); ctx.moveTo(x + 17, y - 14); ctx.lineTo(x + 7, y + 3); ctx.lineTo(x + 27, y + 3); ctx.closePath(); ctx.fill(); }
+    if (k === "arr") { ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 26, y - 5); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 36, y - 5); ctx.lineTo(x + 24, y - 11); ctx.lineTo(x + 24, y + 1); ctx.closePath(); ctx.fill(); }
+    ctx.lineWidth = 1; ctx.fillStyle = "#1d2533"; ctx.fillText(t, x + 46, y); });
+  // gediş nişanı
+  ctx.font = "bold 18px Segoe UI, Arial"; ctx.textAlign = "right";
+  ctx.fillStyle = working ? "#b26a00" : "#2e7d32";
+  ctx.fillText(working ? "İŞÇİ GEDİŞ — Fm təsir edir" : "BOŞ GEDİŞ — Fm yoxdur", W - 20, 28); ctx.textAlign = "left";
+  // ω1 istiqamət oxu (A ətrafında)
+  const dir = +$("dir").value, wNow = r.w1f, wAvg = +$("w1").value;
+  const rad = 46, a0 = -r.phi, span = 1.9 + 1.2 * ((wNow - R.wfMin) / ((R.wfMax - R.wfMin) || 1));
+  const a1 = a0 - dir * span;   // ekranda y aşağıdır: riyazi müsbət = ekranda -bucaq
+  const col = wNow > wAvg ? "#c62828" : "#e07b00";
+  ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath();
+  ctx.arc(A[0], A[1], rad, a0 - dir * 0.35, a1, dir > 0); ctx.stroke();
+  const hx = A[0] + rad * Math.cos(a1), hy = A[1] + rad * Math.sin(a1);
+  const tx = -Math.sin(a1) * -dir, ty = Math.cos(a1) * -dir;    // toxunan istiqamət
+  ctx.fillStyle = col; ctx.beginPath();
+  ctx.moveTo(hx + tx * 16, hy + ty * 16);
+  ctx.lineTo(hx - ty * 9, hy + tx * 9); ctx.lineTo(hx + ty * 9, hy - tx * 9); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 1;
+  ctx.font = "bold 20px Segoe UI, Arial"; ctx.fillStyle = col; ctx.textAlign = "left";
+  ctx.fillText(`ω1 = ${f(wNow)} rad/s ${dir > 0 ? "↺" : "↻"}`, A[0] + rad + 18, A[1] + 34);
+  ctx.font = "16px Segoe UI, Arial"; ctx.fillStyle = "#1d2533";
+  ctx.fillText(`φ1 = ${Math.round(r.phi * 180 / Math.PI)}°   ·   ${dir > 0 ? "saat əqrəbinin əksinə" : "saat əqrəbi istiqamətində"}`, 16, 28);
+  const g = (r.w1f - R.wfMin) / ((R.wfMax - R.wfMin) || 1);
+  $("gPtr").style.left = `calc(${(g * 100).toFixed(1)}% - 2px)`;
+  $("gMin").textContent = "min " + f(R.wfMin); $("gMax").textContent = "max " + f(R.wfMax);
+  $("phiR").value = i; $("phiT").textContent = Math.round(r.phi * 180 / Math.PI) + "°";
+  $("inst").innerHTML = `ω<sub>1</sub> = ${f(r.w1f)} rad/s · v<sub>E</sub> = ${f(Math.hypot(...r.vE))} m/s · a<sub>E</sub> = ${f(Math.hypot(...r.aE), 2)} m/s² · ω<sub>2</sub> = ${f(r.w2)} · ω<sub>3</sub> = ${f(r.w3)} rad/s · M<sub>c</sub> = ${f(r.Mc, 2)} N·m`;
+}
+
+let lastT = null;
+function loop(t) {
+  if (R) {
+    const dt = lastT === null ? 0 : Math.min((t - lastT) / 1000, 0.1);
+    if (playing) {
+      const k = Math.floor(frame) % 360;
+      const w = isFinite(R.res[k].w1f) ? R.res[k].w1f : +$("w1").value;
+      const sp = +$("spd").value / 100;
+      frame += +$("dir").value * w * dt * sp * 180 / Math.PI;   // həqiqi ω1(φ) ilə
+      frame = ((frame % 360) + 360) % 360;
+    }
+    drawMech(Math.floor(frame) % 360);
+  }
+  lastT = t; requestAnimationFrame(loop);
+}
+$("spd").oninput = () => { $("spdT").textContent = $("spd").value + "%"; };
+$("dirBtn").onclick = () => { $("dir").value = String(-+$("dir").value); run(); };
+$("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "⏸ Dayandır" : "▶ Davam et"; };
+$("phiR").oninput = e => { playing = false; $("play").textContent = "▶ Davam et"; frame = +e.target.value; };
+$("calc").onclick = run;
+document.querySelectorAll("input,select").forEach(el => el.addEventListener("keydown", e => { if (e.key === "Enter") run(); }));
+
+$("dlPy").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("pycode").textContent], { type: "text/x-python" }));
+  a.download = "mexanizm_18_7.py"; a.click();
+};
+$("cpPy").onclick = () => { navigator.clipboard.writeText($("pycode").textContent).then(() => { $("cpPy").textContent = "✔ Kopyalandı"; setTimeout(() => $("cpPy").textContent = "📋 Kodu kopyala", 1500); }); };
+$("prt").onclick = () => window.print();
+run(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
